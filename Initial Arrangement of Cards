@@ -1,0 +1,159 @@
+Java:
+
+class Solution {
+
+    int[] tree;
+
+    void build(int node, int l, int r) {
+        if (l == r) {
+            tree[node] = 1;
+            return;
+        }
+
+        int mid = (l + r) / 2;
+
+        build(2 * node, l, mid);
+        build(2 * node + 1, mid + 1, r);
+
+        tree[node] = tree[2 * node] + tree[2 * node + 1];
+    }
+
+    int findKth(int node, int l, int r, int k) {
+        if (l == r) return l;
+
+        int mid = (l + r) / 2;
+
+        if (tree[2 * node] >= k)
+            return findKth(2 * node, l, mid, k);
+
+        return findKth(2 * node + 1, mid + 1, r,
+                       k - tree[2 * node]);
+    }
+
+    void update(int node, int l, int r, int idx) {
+        if (l == r) {
+            tree[node] = 0;
+            return;
+        }
+
+        int mid = (l + r) / 2;
+
+        if (idx <= mid)
+            update(2 * node, l, mid, idx);
+        else
+            update(2 * node + 1, mid + 1, r, idx);
+
+        tree[node] = tree[2 * node] + tree[2 * node + 1];
+    }
+
+    public ArrayList<Integer> rotation(int n) {
+
+        tree = new int[4 * n];
+
+        build(1, 0, n - 1);
+
+        int[] ans = new int[n];
+        int start = 0;
+
+        for (int k = 1; k <= n; k++) {
+
+            int m = n - k + 1;
+
+            int target = (start + k) % m;
+
+            int pos = findKth(1, 0, n - 1, target + 1);
+
+            ans[pos] = k;
+
+            update(1, 0, n - 1, pos);
+
+            if (m > 1) start = target % (m - 1);
+        }
+
+        ArrayList<Integer> result = new ArrayList<>();
+
+        for (int x : ans)
+            result.add(x);
+
+        return result;
+    }
+}
+
+
+
+C++code:
+
+class Solution {
+    vector<int> tree;
+
+    void build(int node, int l, int r) {
+        if (l == r) {
+            tree[node] = 1;
+            return;
+        }
+
+        int mid = (l + r) / 2;
+
+        build(2 * node, l, mid);
+        build(2 * node + 1, mid + 1, r);
+
+        tree[node] = tree[2 * node] + tree[2 * node + 1];
+    }
+
+    int findKth(int node, int l, int r, int k) {
+        if (l == r)
+            return l;
+
+        int mid = (l + r) / 2;
+
+        if (tree[2 * node] >= k) {
+            return findKth(2 * node, l, mid, k);
+        }
+
+        return findKth(2 * node + 1, mid + 1, r,
+                       k - tree[2 * node]);
+    }
+
+    void update(int node, int l, int r, int idx) {
+        if (l == r) {
+            tree[node] = 0;
+            return;
+        }
+
+        int mid = (l + r) / 2;
+
+        if (idx <= mid)
+            update(2 * node, l, mid, idx);
+        else
+            update(2 * node + 1, mid + 1, r, idx);
+
+        tree[node] = tree[2 * node] + tree[2 * node + 1];
+    }
+
+public:
+    vector<int> rotation(int n) {
+        tree.assign(4 * n, 0);
+
+        build(1, 0, n - 1);
+
+        vector<int> ans(n);
+        int start = 0;
+
+        for (int k = 1; k <= n; k++) {
+            int m = n - k + 1;
+
+            int target = (start + k) % m;
+
+            int pos = findKth(1, 0, n - 1, target + 1);
+
+            ans[pos] = k;
+
+            update(1, 0, n - 1, pos);
+
+            if (m > 1)
+                start = target % (m - 1);
+        }
+
+        return ans;
+    }
+};
